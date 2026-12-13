@@ -8,18 +8,18 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 case "${1:-}" in
   round2)
-    python -m experiments_v2.prepare groups teacher teacher_convnext
-    python -m experiments_v2.run BASE E8_0 E8a E8b E9a E9b E10a E10b E11 E11b E12 E13
-    python -m experiments_v2.run E14_convnext E14_mbconv E14_eca E14_convnext_w32 E14_convnext_w36
-    python -m experiments_v2.run C1 C2
+    python -m experiments.round2.prepare groups teacher teacher_convnext
+    python -m experiments.round2.run BASE E8_0 E8a E8b E9a E9b E10a E10b E11 E11b E12 E13
+    python -m experiments.round2.run E14_convnext E14_mbconv E14_eca E14_convnext_w32 E14_convnext_w36
+    python -m experiments.round2.run C1 C2
     ;;
   checks)
-    python -m experiments_v2.followup seeds E10a E8a E14_convnext_w32 E14_convnext_w36 C1
-    python -m experiments_v2.followup ood BASE E10a E11 E12 E14_convnext_w32 C1
+    python -m experiments.round2.followup seeds E10a E8a E14_convnext_w32 E14_convnext_w36 C1
+    python -m experiments.round2.followup ood BASE E10a E11 E12 E14_convnext_w32 C1
     ;;
   round3)
-    python -m experiments_v2.run A0 A1 A2 A3 B1 B2 B3
-    python -m experiments_v2.evaluate_shift C1 A0 A1 A2 A3 B1 B2 B3
+    python -m experiments.round2.run A0 A1 A2 A3 B1 B2 B3
+    python -m experiments.round2.evaluate_shift C1 A0 A1 A2 A3 B1 B2 B3
     ;;
   *)
     echo "사용법: $0 {round2|checks|round3}" >&2

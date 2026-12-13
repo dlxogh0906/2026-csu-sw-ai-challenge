@@ -82,7 +82,7 @@ flowchart LR
 | 2단계 학습 | 각도 오차가 3.3°에서 4.3°로 커짐 |
 | SupCon (ConvNeXt) | 0.8187 → 0.8051 |
 
-전체 비교는 [라운드 1](experiments/SUMMARY.md)과 [라운드 2~3](experiments_v2/SUMMARY.md) 문서에 있습니다.
+전체 비교는 [라운드 1](results/round1/SUMMARY.md)과 [라운드 2~3](results/round2/SUMMARY.md) 문서에 있습니다.
 
 </details>
 
@@ -118,13 +118,13 @@ conda activate spatial-audio
 
 ```bash
 # 지식 증류용 teacher 학습 (처음 한 번 필수)
-python -m experiments_v2.prepare teacher_convnext
+python -m experiments.round2.prepare teacher_convnext
 
 # Public 최고 모델 → submission_round2.csv
-python -m experiments_v2.final_model C1 34 round2
+python -m experiments.round2.final_model C1 34 round2
 
 # 잔향·잡음 증강 모델 → submission_b1.csv
-python -m experiments_v2.final_model B1 34 b1
+python -m experiments.round2.final_model B1 34 b1
 ```
 
 <details>
@@ -133,33 +133,36 @@ python -m experiments_v2.final_model B1 34 b1
 <br>
 
 ```bash
-python -m experiments_v2.run C1 B1              # 9,600개 학습, 2,400개 검증
-python -m experiments_v2.evaluate_shift C1 B1   # 손상 검증셋 평가 (위 실험을 먼저 실행)
-python -m pytest experiments/tests/test_all.py -q
+python -m experiments.round2.run C1 B1              # 9,600개 학습, 2,400개 검증
+python -m experiments.round2.evaluate_shift C1 B1   # 손상 검증셋 평가 (위 실험을 먼저 실행)
+python -m pytest -q                                   # 단위 테스트 26개
 
 scripts/run_experiments.sh round2               # 라운드 2 실험 전체
 scripts/run_experiments.sh round3               # 라운드 3 실험 전체 (round2 이후)
 ```
 
-실험 설정은 [`experiments_v2/run.py`](experiments_v2/run.py)의 `CONFIGS`에 있습니다.
+실험 설정은 [`experiments/round2/run.py`](experiments/round2/run.py)의 `CONFIGS`에 있습니다.
 
 </details>
 
 ## 📁 저장소 구조
 
 ```text
-├── experiments/                 # 라운드 1 (E0~E7)
-│   ├── spatial/                 # 공통 코드: 특징 추출, 모델, 학습, 증강, 지표, 제출
-│   └── tests/                   # 단위 테스트
-├── experiments_v2/              # 라운드 2~3 (E8~E14, A, B, C)
-│   ├── run.py                   # 실험 설정과 실행
-│   ├── prepare.py               # teacher 학습
-│   └── final_model.py           # 전체 데이터 재학습과 제출 파일 생성
-├── scripts/                     # 실험 일괄 실행, baseline 실행
-├── spatial-audio-baseline.ipynb # baseline 노트북
-├── spatial-audio-final.ipynb    # 라운드 1 최종 모델 노트북
-├── HANDOVER.md                  # 상세 인수인계 문서
-└── doc/                         # 사전 조사와 전략
+├── spatial_audio/          # 공통 코드
+│   ├── features.py         #   공간 특징 추출 (log-mel, ILD, IPD)
+│   ├── acoustic_aug.py     #   잔향·잡음 증강
+│   ├── dual_branch.py      #   2갈래 모델
+│   ├── losses.py           #   지식 증류, SupCon
+│   ├── round2_trainer.py   #   라운드 2~3 학습
+│   └── metrics.py          #   대회 지표와 기대 효용 디코더
+├── experiments/            # 실행 스크립트
+│   ├── round1/             #   E0~E7
+│   └── round2/             #   E8~E14, A, B, C와 최종 모델
+├── results/                # 실험별 설정, 점수, 리포트
+├── notebooks/              # baseline, 라운드 1 최종 모델
+├── scripts/                # 실험 일괄 실행
+├── tests/                  # 단위 테스트
+└── docs/                   # 인수인계 문서, 사전 조사와 전략
 ```
 
-각 실험 폴더에는 설정(`config.json`), 점수(`metrics.json`), 분석(`report.md`)이 있습니다. 일부 폴더에는 리포트가 없습니다.
+`results/`의 각 실험 폴더에는 설정(`config.json`), 점수(`metrics.json`), 분석(`report.md`)이 있습니다. 일부 폴더에는 리포트가 없습니다.

@@ -10,6 +10,6 @@ export KAGGLE_WORK_DIR="$PWD/artifacts"
 export NOTEBOOK_NUM_WORKERS="${NOTEBOOK_NUM_WORKERS:-8}"
 mkdir -p "$KAGGLE_WORK_DIR"
 
-jupyter nbconvert --to notebook --execute spatial-audio-baseline.ipynb \
-  --output "artifacts/baseline-executed.ipynb" \
+jupyter nbconvert --to notebook --execute notebooks/spatial-audio-baseline.ipynb \
+  --output-dir artifacts --output baseline-executed.ipynb \
   --ExecutePreprocessor.timeout=-1

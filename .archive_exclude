@@ -1,0 +1,5 @@
+artifacts/cache
+train_audio
+test_audio
+__pycache__
+.pytest_cache

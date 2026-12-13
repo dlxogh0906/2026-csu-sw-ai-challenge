@@ -1,0 +1,13 @@
+{
+  "source_run": "C1_convnext_kd",
+  "trained_on": "fit 9600",
+  "validation_joint": 0.8327397133658297,
+  "complexity": {
+    "params": 132157,
+    "semantic_mmac": 26.905184,
+    "spatial_mmac": 31.370784,
+    "single_forward_mmac": 58.275968,
+    "forward_passes": 2,
+    "total_inference_mmac": 89.646752
+  }
+}

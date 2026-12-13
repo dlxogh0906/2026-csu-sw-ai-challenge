@@ -1,0 +1,6 @@
+{
+  "params": 73697,
+  "single_forward_mmac": 31.372064,
+  "forward_passes": 2,
+  "total_inference_mmac": 62.744128
+}

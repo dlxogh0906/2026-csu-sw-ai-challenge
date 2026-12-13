@@ -1,0 +1,20 @@
+name: spatial-audio
+channels: [defaults]
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - --index-url https://download.pytorch.org/whl/cu128
+      - torch
+      - torchaudio
+      - --index-url https://pypi.org/simple
+      - numpy
+      - pandas
+      - scikit-learn
+      - matplotlib
+      - jupyter
+      - ipykernel
+      - pytest
+      - soundfile
+      - librosa
+      - tqdm

@@ -1,0 +1,27 @@
+# 대회 데이터
+train_audio/
+test_audio/
+*.csv
+
+# 모델 가중치, 캐시, 예측값
+artifacts/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.npy
+*.npz
+
+# 압축본, 백업, 로그
+*.tar.gz
+*.zip
+*.bak
+*.log
+
+# Python / 환경
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.env*

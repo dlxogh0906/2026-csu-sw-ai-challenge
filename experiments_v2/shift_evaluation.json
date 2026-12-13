@@ -1,0 +1,194 @@
+[
+  {
+    "recipe": "C1",
+    "run": "C1_convnext_kd",
+    "clean_joint": 0.8327397133658297,
+    "clean_class_f1": 0.8599924745584187,
+    "corrupt_joint": 0.7450313061912262,
+    "corrupt_class_f1": 0.818212113727361,
+    "drop": 0.0877084071746036,
+    "test_counts": {
+      "speech": 405,
+      "dog_bark": 472,
+      "alarm": 710,
+      "knock": 526,
+      "footsteps": 608,
+      "running_water": 636,
+      "engine": 1131,
+      "typing": 512
+    },
+    "test_skew": {
+      "max_over_min": 2.7925925925925927,
+      "mean_abs_dev": 150.5,
+      "chi_square": 572.88
+    }
+  },
+  {
+    "recipe": "A0",
+    "run": "A0_c1_clean_teacher",
+    "clean_joint": 0.8264699634963116,
+    "clean_class_f1": 0.8547756678797455,
+    "corrupt_joint": 0.7362133544163668,
+    "corrupt_class_f1": 0.8081922636678591,
+    "drop": 0.09025660907994482,
+    "test_counts": {
+      "speech": 528,
+      "dog_bark": 518,
+      "alarm": 614,
+      "knock": 513,
+      "footsteps": 848,
+      "running_water": 752,
+      "engine": 770,
+      "typing": 457
+    },
+    "test_skew": {
+      "max_over_min": 1.8555798687089715,
+      "mean_abs_dev": 123.75,
+      "chi_square": 237.808
+    }
+  },
+  {
+    "recipe": "A1",
+    "run": "A1_reverb",
+    "clean_joint": 0.8349915103943566,
+    "clean_class_f1": 0.8643068759373678,
+    "corrupt_joint": 0.7446153589613361,
+    "corrupt_class_f1": 0.8347804049729615,
+    "drop": 0.09037615143302047,
+    "test_counts": {
+      "speech": 462,
+      "dog_bark": 523,
+      "alarm": 617,
+      "knock": 548,
+      "footsteps": 585,
+      "running_water": 642,
+      "engine": 1071,
+      "typing": 552
+    },
+    "test_skew": {
+      "max_over_min": 2.3181818181818183,
+      "mean_abs_dev": 115.75,
+      "chi_square": 398.56000000000006
+    }
+  },
+  {
+    "recipe": "A2",
+    "run": "A2_background",
+    "clean_joint": 0.8290105949486611,
+    "clean_class_f1": 0.8513434759074865,
+    "corrupt_joint": 0.7628862441905954,
+    "corrupt_class_f1": 0.81248708704428,
+    "drop": 0.06612435075806578,
+    "test_counts": {
+      "speech": 631,
+      "dog_bark": 451,
+      "alarm": 543,
+      "knock": 489,
+      "footsteps": 798,
+      "running_water": 668,
+      "engine": 905,
+      "typing": 515
+    },
+    "test_skew": {
+      "max_over_min": 2.0066518847006654,
+      "mean_abs_dev": 125.5,
+      "chi_square": 284.496
+    }
+  },
+  {
+    "recipe": "A3",
+    "run": "A3_stretch",
+    "clean_joint": 0.835041857210384,
+    "clean_class_f1": 0.8576460518029927,
+    "corrupt_joint": 0.7488463331893603,
+    "corrupt_class_f1": 0.8164543089492478,
+    "drop": 0.0861955240210237,
+    "test_counts": {
+      "speech": 427,
+      "dog_bark": 504,
+      "alarm": 586,
+      "knock": 453,
+      "footsteps": 923,
+      "running_water": 734,
+      "engine": 842,
+      "typing": 531
+    },
+    "test_skew": {
+      "max_over_min": 2.161592505854801,
+      "mean_abs_dev": 156.0,
+      "chi_square": 386.49600000000004
+    }
+  },
+  {
+    "recipe": "B1",
+    "run": "B1_reverb_noise",
+    "clean_joint": 0.8422424581915012,
+    "clean_class_f1": 0.8662932860550482,
+    "corrupt_joint": 0.7837245224024985,
+    "corrupt_class_f1": 0.8343312192288684,
+    "drop": 0.05851793578900277,
+    "test_counts": {
+      "speech": 467,
+      "dog_bark": 430,
+      "alarm": 588,
+      "knock": 455,
+      "footsteps": 711,
+      "running_water": 821,
+      "engine": 1049,
+      "typing": 479
+    },
+    "test_skew": {
+      "max_over_min": 2.4395348837209303,
+      "mean_abs_dev": 176.5,
+      "chi_square": 544.2592
+    }
+  },
+  {
+    "recipe": "B2",
+    "run": "B2_reverb_noise_stretch",
+    "clean_joint": 0.8477890924024747,
+    "clean_class_f1": 0.8701590162984465,
+    "corrupt_joint": 0.7751066689932911,
+    "corrupt_class_f1": 0.8215938476837602,
+    "drop": 0.07268242340918363,
+    "test_counts": {
+      "speech": 593,
+      "dog_bark": 499,
+      "alarm": 535,
+      "knock": 474,
+      "footsteps": 872,
+      "running_water": 744,
+      "engine": 845,
+      "typing": 438
+    },
+    "test_skew": {
+      "max_over_min": 1.9908675799086757,
+      "mean_abs_dev": 146.5,
+      "chi_square": 330.144
+    }
+  },
+  {
+    "recipe": "B3",
+    "run": "B3_noise_only_strong",
+    "clean_joint": 0.8296248880466939,
+    "clean_class_f1": 0.8569696331399009,
+    "corrupt_joint": 0.783670886556968,
+    "corrupt_class_f1": 0.8260869037498311,
+    "drop": 0.04595400148972584,
+    "test_counts": {
+      "speech": 617,
+      "dog_bark": 464,
+      "alarm": 515,
+      "knock": 581,
+      "footsteps": 789,
+      "running_water": 579,
+      "engine": 927,
+      "typing": 528
+    },
+    "test_skew": {
+      "max_over_min": 1.9978448275862069,
+      "mean_abs_dev": 116.5,
+      "chi_square": 271.43359999999996
+    }
+  }
+]

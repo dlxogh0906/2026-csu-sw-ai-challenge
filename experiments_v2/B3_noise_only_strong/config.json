@@ -1,0 +1,60 @@
+{
+  "name": "B3_noise_only_strong",
+  "hypothesis": "Background noise alone was the strongest single result on corrupted validation; applied harder and more often.",
+  "dual_branch": true,
+  "late_fusion": false,
+  "semantic_backbone": "convnext",
+  "semantic_width": 0.32,
+  "use_eca": false,
+  "swap_prob": 0.5,
+  "filter_augment": true,
+  "spec_augment": true,
+  "grad_diagnostic": false,
+  "use_pcgrad": false,
+  "use_gradnorm": false,
+  "gradnorm_alpha": 1.5,
+  "gradnorm_lr": 0.025,
+  "stage1_epochs": 0,
+  "az_ramp_epochs": 0,
+  "freeze_epochs": 0,
+  "lambda_supcon": 0.0,
+  "supcon_temperature": 0.1,
+  "supcon_dim": 64,
+  "supcon_two_views": true,
+  "use_groupdro": false,
+  "groupdro_eta": 0.01,
+  "lambda_kd": 1.0,
+  "kd_temperature": 3.0,
+  "teacher_run": "E13_teacher_convnext",
+  "teacher_width": 0.6,
+  "teacher_backbone": "convnext",
+  "class_only": false,
+  "teacher_clean_input": false,
+  "reverb_prob": 0.0,
+  "reverb_rt60": [
+    0.1,
+    0.4
+  ],
+  "reverb_wet": [
+    0.1,
+    0.5
+  ],
+  "noise_prob": 0.75,
+  "noise_snr": [
+    5.0,
+    25.0
+  ],
+  "stretch_prob": 0.0,
+  "stretch_range": [
+    0.9,
+    1.1
+  ],
+  "epochs": 34,
+  "batch_size": 32,
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "dropout": 0.15,
+  "seed": 17,
+  "metric_decoder": true,
+  "mirror_tta": true
+}

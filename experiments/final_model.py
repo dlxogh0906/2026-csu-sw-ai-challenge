@@ -9,21 +9,19 @@ Selected configuration (see experiments/SUMMARY.md):
 from __future__ import annotations
 
 import json
+import sys
 from dataclasses import asdict, replace
 
 import numpy as np
-import pandas as pd
 import torch
 
 from experiments.run import CONFIGS
 from experiments.spatial.data import Corpus, ROOT
-from experiments.spatial.metrics import AZIMUTHS, SOUND_CLASSES, decode_expected_utility, mirror_index
+from experiments.spatial.metrics import mirror_index
 from experiments.spatial.runner import DEVICE, EXP_DIR, Experiment
+from experiments.spatial.submission import build_submission, save_test_predictions
 
 FINAL_EPOCHS = 34          # best validation epoch of the 40-epoch schedule
-OUT = EXP_DIR / "FINAL"
-
-
 RECIPES = {"E5": "E5", "E3": "E2"}      # E3 is the swap config; E5 adds FilterAugment
 
 
@@ -42,7 +40,6 @@ def predict(exp: Experiment, wav_store: torch.Tensor, n: int, batch: int = 256):
     for start in range(0, n, batch):
         wav = wav_store[start:start + batch]
         s0, a0 = exp.model(exp.compute(wav, train=False))
-        mask = torch.ones(len(wav), dtype=torch.bool, device=DEVICE)
         s1, a1 = exp.model(exp.compute(wav.flip(1), train=False))
         cls.append(((s0.softmax(-1) + s1.softmax(-1)) / 2).cpu().numpy())
         azi.append(((a0.softmax(-1) + a1.softmax(-1)[:, mi]) / 2).cpu().numpy())
@@ -68,19 +65,7 @@ def main(recipe: str = "E5"):
 
     test_wav = torch.from_numpy(np.ascontiguousarray(corpus.test_wav)).to(DEVICE)
     p_class, p_az = predict(exp, test_wav, len(corpus.test))
-    submission = pd.DataFrame({
-        "id": corpus.test["id"].astype(str).tolist(),
-        "sound_class": [SOUND_CLASSES[i] for i in p_class.argmax(-1)],
-        "azimuth": [AZIMUTHS[i] for i in decode_expected_utility(p_az)],
-    })
-
-    sample = corpus.sample
-    assert submission.columns.tolist() == ["id", "sound_class", "azimuth"]
-    assert submission["id"].tolist() == sample["id"].astype(str).tolist()
-    assert submission["id"].is_unique and not submission.isna().any().any()
-    assert len(submission) == len(corpus.test) == len(sample)
-    assert set(submission["sound_class"]).issubset(SOUND_CLASSES)
-    assert set(submission["azimuth"]).issubset(AZIMUTHS)
+    submission = build_submission(corpus, p_class, p_az)
 
     path = ROOT / f"submission_{recipe}.csv"
     submission.to_csv(path, index=False)
@@ -88,9 +73,7 @@ def main(recipe: str = "E5"):
     (out / "config.json").write_text(json.dumps(asdict(cfg), indent=2))
     (out / "complexity.json").write_text(json.dumps(
         {**complexity, "history": history}, indent=2))
-    np.savez_compressed(out / "test_predictions.npz",
-                        id=corpus.test["id"].to_numpy().astype(str),
-                        sound_prob=p_class, azimuth_prob=p_az)
+    save_test_predictions(out / "test_predictions.npz", corpus, p_class, p_az)
     print("saved:", path, "rows:", len(submission))
     print(submission["sound_class"].value_counts().to_dict())
     print("azimuth spread:", submission["azimuth"].min(), "to", submission["azimuth"].max(),
@@ -99,5 +82,4 @@ def main(recipe: str = "E5"):
 
 
 if __name__ == "__main__":
-    import sys
     main(sys.argv[1] if len(sys.argv) > 1 else "E5")

@@ -3,10 +3,9 @@ from __future__ import annotations
 
 import json
 import sys
-from pathlib import Path
 
 from experiments.spatial.data import Corpus
-from experiments.spatial.runner import EXP_DIR, ExperimentConfig, run
+from experiments.spatial.runner import ExperimentConfig, run
 
 CONFIGS: dict[str, ExperimentConfig] = {
     "E0": ExperimentConfig(

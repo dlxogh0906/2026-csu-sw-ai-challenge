@@ -14,18 +14,18 @@ import sys
 from dataclasses import replace
 
 import numpy as np
-import pandas as pd
 import torch
 
 from experiments.spatial.data import Corpus, ROOT
-from experiments.spatial.metrics import (AZIMUTHS, SOUND_CLASSES,
-                                         decode_expected_utility, mirror_index)
+from experiments.spatial.metrics import mirror_index
+from experiments.spatial.submission import build_submission, save_test_predictions
 from experiments.spatial.v2_train import DEVICE, V2_DIR, V2Experiment
 from experiments_v2.run import CONFIGS
 
 
 @torch.inference_mode()
 def predict(exp, wav_store, n, batch=256):
+    """Class posterior and azimuth posterior, with mirror TTA on the spatial branch."""
     exp.model.eval()
     mi = torch.tensor(mirror_index(), device=DEVICE)
     dual = exp.cfg.dual_branch
@@ -68,26 +68,13 @@ def main(recipe: str, tag: str):
 
     test_wav = torch.from_numpy(np.ascontiguousarray(corpus.test_wav)).to(DEVICE)
     p_class, p_az = predict(exp, test_wav, len(corpus.test))
-    submission = pd.DataFrame({
-        "id": corpus.test["id"].astype(str).tolist(),
-        "sound_class": [SOUND_CLASSES[i] for i in p_class.argmax(-1)],
-        "azimuth": [AZIMUTHS[i] for i in decode_expected_utility(p_az)],
-    })
-    sample = corpus.sample
-    assert submission.columns.tolist() == ["id", "sound_class", "azimuth"]
-    assert submission["id"].tolist() == sample["id"].astype(str).tolist()
-    assert submission["id"].is_unique and not submission.isna().any().any()
-    assert len(submission) == len(corpus.test) == len(sample)
-    assert set(submission["sound_class"]).issubset(SOUND_CLASSES)
-    assert set(submission["azimuth"]).issubset(AZIMUTHS)
+    submission = build_submission(corpus, p_class, p_az)
 
     path = ROOT / f"submission_{tag}.csv"
     submission.to_csv(path, index=False)
     out = V2_DIR / f"CKPT_{tag}"
     out.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(out / "test_predictions.npz",
-                        id=corpus.test["id"].to_numpy().astype(str),
-                        sound_prob=p_class, azimuth_prob=p_az)
+    save_test_predictions(out / "test_predictions.npz", corpus, p_class, p_az)
     (out / "provenance.json").write_text(json.dumps(
         {"source_run": src.name, "trained_on": "fit 9600", "validation_joint": scored["joint"],
          "complexity": complexity}, indent=2))

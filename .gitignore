@@ -25,3 +25,6 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 .env*
+
+# 로컬 압축용 설정
+.archive_exclude

@@ -6,10 +6,8 @@ off, so each experiment differs from the reference by one idea.
 """
 from __future__ import annotations
 
-import json
 import random
-from dataclasses import asdict, dataclass, field
-from pathlib import Path
+from dataclasses import dataclass
 
 import numpy as np
 import torch
@@ -17,8 +15,8 @@ from torch import nn
 
 from . import features as FT
 from .data import Corpus, ROOT
-from .metrics import (AZIMUTHS, SOUND_CLASSES, confusion, decode_argmax,
-                      decode_expected_utility, full_metrics, mirror_index, utility_matrix)
+from .metrics import (AZIMUTHS, SOUND_CLASSES, decode_argmax, decode_expected_utility,
+                      full_metrics, mirror_index, utility_matrix)
 from .models import SpatialCNN, count_macs, count_parameters
 from . import acoustic_aug as AA
 from .v2_models import DualBranchNet, SemanticCNN, dual_branch_complexity, semantic_features
@@ -202,7 +200,9 @@ class V2Experiment:
     def __init__(self, cfg: V2Config, corpus: Corpus, fit_frame=None, val_frame=None,
                  group_labels: np.ndarray | None = None):
         self.cfg, self.corpus = cfg, corpus
-        random.seed(cfg.seed); np.random.seed(cfg.seed); torch.manual_seed(cfg.seed)
+        random.seed(cfg.seed)
+        np.random.seed(cfg.seed)
+        torch.manual_seed(cfg.seed)
         torch.cuda.manual_seed_all(cfg.seed)
         self.gen = torch.Generator(device=DEVICE).manual_seed(cfg.seed)
         self.extractor = FT.SpatialFeatureExtractor(device=DEVICE)
@@ -227,7 +227,6 @@ class V2Experiment:
             for p in self.teacher.parameters():
                 p.requires_grad_(False)
 
-        self.U = torch.tensor(utility_matrix(), dtype=torch.float32, device=DEVICE)
         self.mirror = torch.tensor(mirror_index(), dtype=torch.long, device=DEVICE)
         self.train_wav = torch.from_numpy(np.ascontiguousarray(corpus.train_wav)).to(DEVICE)
 
@@ -314,7 +313,7 @@ class V2Experiment:
         criterion = nn.CrossEntropyLoss()
         per_sample_ce = nn.CrossEntropyLoss(reduction="none")
         shared = self.model.shared_parameters()
-        history, best, diagnostics = [], (-1.0, None), []
+        history, best = [], (-1.0, None)
 
         task_weights = None
         if cfg.use_gradnorm:
@@ -361,7 +360,8 @@ class V2Experiment:
                     for g in range(self.n_groups):
                         m = groups == g
                         if bool(m.any()):
-                            losses_g.append(per[m].mean()); present.append(g)
+                            losses_g.append(per[m].mean())
+                            present.append(g)
                     with torch.no_grad():
                         for g, lg in zip(present, losses_g):
                             self.dro_q[g] = self.dro_q[g] * torch.exp(cfg.groupdro_eta * lg)
@@ -428,7 +428,9 @@ class V2Experiment:
                     task_grads = flat_grads([loss_class, loss_az], shared, retain_last=True)
                     denom = task_grads[0].norm() * task_grads[1].norm() + 1e-12
                     cosine = float(torch.dot(task_grads[0], task_grads[1]) / denom)
-                    cos_sum += cosine; conflict += int(cosine < 0); batches += 1
+                    cos_sum += cosine
+                    conflict += int(cosine < 0)
+                    batches += 1
                     if cfg.use_pcgrad:
                         write_grads(pcgrad_project(task_grads), shared)
                         head_loss = loss_class + loss_az + extra
@@ -457,7 +459,6 @@ class V2Experiment:
             if batches:
                 record.update({"grad_cosine": cos_sum / batches,
                                "conflict_ratio": conflict / batches})
-                diagnostics.append(record["grad_cosine"])
             if not cfg.class_only:
                 scored = self.score(self.evaluate())
                 key = scored[self.primary_key()]["joint"]

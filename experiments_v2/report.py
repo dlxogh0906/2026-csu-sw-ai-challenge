@@ -8,8 +8,8 @@ import numpy as np
 import torch
 
 from experiments.spatial.data import Corpus
-from experiments.spatial.metrics import SOUND_CLASSES
-from experiments.spatial.v2_train import V2_DIR, V2Config, V2Experiment
+from experiments.spatial.v2_train import (DEVICE, V2_DIR, ClassSpecialist, V2Config,
+                                          V2Experiment)
 
 KEYS = ("joint", "joint@5", "joint@10", "joint@20", "class_macro_f1", "az_mae")
 
@@ -25,9 +25,6 @@ def ood_folds(cfg: V2Config, corpus: Corpus, labels: np.ndarray, k: int = 3) -> 
     held-out cluster, which would make the number optimistic, so configs using KD
     get a fold-specific teacher trained only on that fold's training clusters.
     """
-    import torch
-    from experiments.spatial.v2_train import ClassSpecialist, DEVICE
-
     frame = corpus.train
     folds = []
     for c in range(k):

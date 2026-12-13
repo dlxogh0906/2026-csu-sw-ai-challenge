@@ -2,15 +2,15 @@
 from __future__ import annotations
 
 import json
-from dataclasses import replace
+import sys
 
 import numpy as np
 import torch
 
 from experiments.ood import cluster, descriptors
 from experiments.spatial.data import Corpus
-from experiments.spatial.metrics import SOUND_CLASSES, AZIMUTHS
-from experiments.spatial.v2_train import V2_DIR, V2Config, V2Experiment
+from experiments.spatial.v2_train import (DEVICE, V2_DIR, ClassSpecialist, V2Config,
+                                          V2Experiment)
 
 GROUPS_PATH = V2_DIR / "pseudo_domains.npy"
 
@@ -45,7 +45,6 @@ def train_teacher(corpus: Corpus, width: float = 1.6, epochs: int = 34,
     cfg = V2Config(name=name, dual_branch=True, class_only=True, semantic_width=width,
                    semantic_backbone=backbone, epochs=epochs, mirror_tta=False,
                    hypothesis="Wide class specialist to distil from.")
-    from experiments.spatial.v2_train import DEVICE, ClassSpecialist
     exp = V2Experiment(cfg, corpus)
     exp.model = ClassSpecialist(width, backbone=backbone).to(DEVICE)
     history, best = exp.train(verbose=True)
@@ -60,7 +59,6 @@ def train_teacher(corpus: Corpus, width: float = 1.6, epochs: int = 34,
 
 
 if __name__ == "__main__":
-    import sys
     corpus = Corpus()
     if "groups" in sys.argv:
         build_groups(corpus)

@@ -136,9 +136,12 @@ python -m experiments_v2.final_model B1 34 b1
 python -m experiments_v2.run C1 B1              # 9,600개 학습, 2,400개 검증
 python -m experiments_v2.evaluate_shift C1 B1   # 손상 검증셋 평가 (위 실험을 먼저 실행)
 python -m pytest experiments/tests/test_all.py -q
+
+scripts/run_experiments.sh round2               # 라운드 2 실험 전체
+scripts/run_experiments.sh round3               # 라운드 3 실험 전체 (round2 이후)
 ```
 
-실험 설정은 [`experiments_v2/run.py`](experiments_v2/run.py)의 `CONFIGS`에 있습니다. `.sh` 파일은 작업 서버 경로가 적혀 있으니 다른 환경에서는 경로를 바꿔야 합니다.
+실험 설정은 [`experiments_v2/run.py`](experiments_v2/run.py)의 `CONFIGS`에 있습니다.
 
 </details>
 
@@ -146,12 +149,13 @@ python -m pytest experiments/tests/test_all.py -q
 
 ```text
 ├── experiments/                 # 라운드 1 (E0~E7)
-│   ├── spatial/                 # 특징 추출, 모델, 학습, 증강, 지표
+│   ├── spatial/                 # 공통 코드: 특징 추출, 모델, 학습, 증강, 지표, 제출
 │   └── tests/                   # 단위 테스트
 ├── experiments_v2/              # 라운드 2~3 (E8~E14, A, B, C)
 │   ├── run.py                   # 실험 설정과 실행
 │   ├── prepare.py               # teacher 학습
 │   └── final_model.py           # 전체 데이터 재학습과 제출 파일 생성
+├── scripts/                     # 실험 일괄 실행, baseline 실행
 ├── spatial-audio-baseline.ipynb # baseline 노트북
 ├── spatial-audio-final.ipynb    # 라운드 1 최종 모델 노트북
 ├── HANDOVER.md                  # 상세 인수인계 문서

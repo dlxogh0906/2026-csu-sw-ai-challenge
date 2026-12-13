@@ -14,7 +14,7 @@ import numpy as np
 import torch
 
 from experiments.run import CONFIGS
-from experiments.spatial.data import Corpus, ROOT
+from experiments.spatial.data import Corpus
 from experiments.spatial.features import SpatialFeatureExtractor
 from experiments.spatial.runner import DEVICE, EXP_DIR, Experiment
 

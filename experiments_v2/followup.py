@@ -7,8 +7,6 @@ from __future__ import annotations
 import json
 import sys
 
-import numpy as np
-
 from experiments.spatial.data import Corpus
 from experiments.spatial.v2_train import V2_DIR
 from experiments_v2.prepare import build_groups

@@ -9,10 +9,16 @@ import numpy as np
 import torch
 
 from experiments.spatial.data import Corpus
-from experiments.spatial.metrics import SOUND_CLASSES, confusion, decode_expected_utility
-from experiments.spatial.v2_train import DEVICE, V2_DIR, V2Config, V2Experiment
+from experiments.spatial.metrics import AZIMUTHS, SOUND_CLASSES, confusion, decode_expected_utility
+from experiments.spatial.v2_train import V2_DIR, V2Config, V2Experiment
 
 STRONG = V2Config(name="BASE_strong", hypothesis="Current strong baseline (E5 recipe).")
+
+# ConvNeXt semantic branch distilled from a wider ConvNeXt; base of C1 and round 3.
+CONVNEXT_KD = replace(STRONG, name="C1_convnext_kd", dual_branch=True,
+                      semantic_backbone="convnext", semantic_width=0.32,
+                      lambda_kd=1.0, kd_temperature=3.0, teacher_run="E13_teacher_convnext",
+                      teacher_width=0.60, teacher_backbone="convnext")
 
 CONFIGS: dict[str, V2Config] = {
     "BASE": STRONG,
@@ -74,10 +80,7 @@ CONFIGS: dict[str, V2Config] = {
                                semantic_backbone="convnext", semantic_width=0.36,
                                hypothesis="The largest ConvNeXt semantic backbone that still "
                                           "fits the budget with mirror TTA (93.8 of 100)."),
-    "C1": replace(STRONG, name="C1_convnext_kd", dual_branch=True,
-                  semantic_backbone="convnext", semantic_width=0.32,
-                  lambda_kd=1.0, kd_temperature=3.0, teacher_run="E13_teacher_convnext",
-                  teacher_width=0.60, teacher_backbone="convnext",
+    "C1": replace(CONVNEXT_KD,
                   hypothesis="Distillation was worth +0.0157 on the DS-CNN semantic branch. "
                              "Applied to the ConvNeXt branch it needs a teacher stronger than "
                              "the student, so the teacher is a wider ConvNeXt."),
@@ -87,34 +90,30 @@ CONFIGS: dict[str, V2Config] = {
                   hypothesis="SupCon was neutral on the DS-CNN branch; retested on the "
                              "backbone that actually learns the class task well."),
     # ---- round 3: acoustic nuisance augmentation, all on the C1 base ----
-    "A0": replace(CONFIGS_C1 := replace(STRONG, name="A0_c1_clean_teacher", dual_branch=True,
-                  semantic_backbone="convnext", semantic_width=0.32, lambda_kd=1.0,
-                  kd_temperature=3.0, teacher_run="E13_teacher_convnext",
-                  teacher_width=0.60, teacher_backbone="convnext"),
-                  teacher_clean_input=True,
+    "A0": replace(CONVNEXT_KD, name="A0_c1_clean_teacher", teacher_clean_input=True,
                   hypothesis="C1 with the distillation target taken from the un-augmented "
                              "clip, so the student must match a stable posterior through "
                              "FilterAugment and SpecAugment. Free, and it is the setup the "
                              "acoustic augmentations need."),
-    "A1": replace(CONFIGS_C1, name="A1_reverb", teacher_clean_input=True, reverb_prob=0.5,
+    "A1": replace(CONVNEXT_KD, name="A1_reverb", teacher_clean_input=True, reverb_prob=0.5,
                   hypothesis="Reverberation flattens a clip along time, which is the cue "
                              "separating steady classes from transient ones. Training "
                              "through it should stop the test-side drift toward engine."),
-    "A2": replace(CONFIGS_C1, name="A2_background", teacher_clean_input=True, noise_prob=0.5,
+    "A2": replace(CONVNEXT_KD, name="A2_background", teacher_clean_input=True, noise_prob=0.5,
                   hypothesis="Background drawn from the quietest stretches of the training "
                              "audio fills the silent frames, the other way a clip loses "
                              "time-axis contrast."),
-    "A3": replace(CONFIGS_C1, name="A3_stretch", teacher_clean_input=True, stretch_prob=0.5,
+    "A3": replace(CONVNEXT_KD, name="A3_stretch", teacher_clean_input=True, stretch_prob=0.5,
                   hypothesis="Resampling by 0.9-1.1x varies how fast a sound evolves without "
                              "changing what it is."),
-    "B1": replace(CONFIGS_C1, name="B1_reverb_noise", reverb_prob=0.5, noise_prob=0.5,
+    "B1": replace(CONVNEXT_KD, name="B1_reverb_noise", reverb_prob=0.5, noise_prob=0.5,
                   hypothesis="Reverb bought class accuracy, background noise bought azimuth "
                              "accuracy and the largest corrupted-validation margin. They act "
                              "on different axes, so together they should keep both."),
-    "B2": replace(CONFIGS_C1, name="B2_reverb_noise_stretch", reverb_prob=0.5, noise_prob=0.5,
+    "B2": replace(CONVNEXT_KD, name="B2_reverb_noise_stretch", reverb_prob=0.5, noise_prob=0.5,
                   stretch_prob=0.5,
                   hypothesis="All three acoustic augmentations at once."),
-    "B3": replace(CONFIGS_C1, name="B3_noise_only_strong", noise_prob=0.75,
+    "B3": replace(CONVNEXT_KD, name="B3_noise_only_strong", noise_prob=0.75,
                   noise_snr=(5.0, 25.0),
                   hypothesis="Background noise alone was the strongest single result on "
                              "corrupted validation; applied harder and more often."),
@@ -142,8 +141,7 @@ def class_report(true_class, pred_class):
 def interaction(true_class, true_az, pred_class, pred_az):
     """Does class or azimuth cost us more true positives?"""
     cls_ok = np.asarray(pred_class) == np.asarray(true_class)
-    az = np.asarray([-80, -65, -55, -45, -40, -35, -30, -25, -20, -15, -10, -5, 0,
-                     5, 10, 15, 20, 25, 30, 35, 40, 45, 55, 65, 80], dtype=float)
+    az = np.asarray(AZIMUTHS, dtype=float)
     az_ok = np.abs(az[np.asarray(pred_az)] - az[np.asarray(true_az)]) <= 5
     n = len(cls_ok)
     return {"class_ok_az_ok": float(np.mean(cls_ok & az_ok)),

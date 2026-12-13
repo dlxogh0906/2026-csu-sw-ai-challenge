@@ -4,7 +4,7 @@ The official pipeline extracts features one clip at a time on CPU worker
 processes.  Every training clip here is exactly 2.000 s of 16 kHz stereo, so the
 baseline's `random_crop` is a no-op and features are a deterministic function of
 the waveform.  That lets us hoist extraction onto the GPU in batches, which is
-what makes an 8-experiment ablation affordable.  `tests/test_equivalence.py`
+what makes an 8-experiment ablation affordable.  `tests/test_all.py`
 asserts the two paths agree to float tolerance.
 """
 from __future__ import annotations

@@ -1,15 +1,20 @@
 """Unit tests required by the experiment protocol."""
+from dataclasses import replace
+
 import numpy as np
-import torch
 import pytest
+import torch
 
 from experiments.spatial.metrics import (AZIMUTHS, SOUND_CLASSES, joint_macro_f1,
                                          utility, utility_matrix, mirror_index,
                                          decode_argmax, decode_expected_utility)
+from experiments.spatial import acoustic_aug as AA
 from experiments.spatial import features as FT
 from experiments.spatial import baseline_ref as REF
 from experiments.spatial.data import Corpus, to_float
 from experiments.spatial.models import SpatialCNN, count_macs
+from experiments.spatial.v2_train import V2Experiment
+from experiments_v2.run import CONFIGS
 
 
 # --------------------------------------------------------------------- metric
@@ -226,8 +231,6 @@ def test_every_candidate_fits_the_budget_with_mirror_tta():
 
 
 # ------------------------------------------------- acoustic nuisance augmentation
-from experiments.spatial import acoustic_aug as AA
-
 
 def _gen(seed=0, dev=None):
     dev = dev or ("cuda" if torch.cuda.is_available() else "cpu")
@@ -301,10 +304,7 @@ def test_augmentations_flatten_the_time_axis(corpus):
 def test_acoustic_augment_preserves_loudness(corpus):
     """Regression: the helpers work in [-1,1], the store is int16. Converting in the
     wrong order silences the clip by a factor of 32768 once features are computed."""
-    from dataclasses import replace as _replace
-    from experiments.spatial.v2_train import V2Experiment
-    from experiments_v2.run import CONFIGS
-    cfg = _replace(CONFIGS["A1"], name="test_aug_scale", epochs=1, lambda_kd=0.0,
+    cfg = replace(CONFIGS["A1"], name="test_aug_scale", epochs=1, lambda_kd=0.0,
                    teacher_run="", reverb_prob=1.0, noise_prob=1.0, stretch_prob=1.0)
     exp = V2Experiment(cfg, corpus)
     raw = exp.train_wav[:16]

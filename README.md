@@ -104,7 +104,22 @@ conda env create -f environment.yml
 conda activate spatial-audio
 ```
 
-**2. 데이터 배치**
+**2. 학습된 모델로 바로 예측**
+
+Public 최고점(0.72191) 모델의 가중치가 [`weights/round2_c1.pt`](weights/round2_c1.pt)에 있습니다(0.6 MB). 대회 데이터나 재학습 없이 2초, 16 kHz, 스테레오 16-bit WAV에 바로 쓸 수 있고 CPU에서도 돌아갑니다.
+
+```bash
+python -m experiments.round2.predict clip.wav
+```
+
+```text
+              file   sound_class  azimuth
+test_260909001.wav running_water       15
+```
+
+`test.csv`와 `test_audio/`가 있으면 `--submission out.csv`로 제출 파일을 만듭니다. CPU로 만든 결과는 실제 제출본과 5,000개 중 4,999개가 같았습니다.
+
+**3. 데이터 배치 (학습할 때)**
 
 대회 데이터는 저장소에 없습니다. 내려받아 압축을 풀고 루트에 두세요.
 
@@ -114,7 +129,7 @@ conda activate spatial-audio
 └── test_audio/    # test_*.wav
 ```
 
-**3. 학습과 제출 파일 생성**
+**4. 학습과 제출 파일 생성**
 
 ```bash
 # 지식 증류용 teacher 학습 (처음 한 번 필수)
@@ -126,6 +141,8 @@ python -m experiments.round2.final_model C1 34 round2
 # 잔향·잡음 증강 모델 → submission_b1.csv
 python -m experiments.round2.final_model B1 34 b1
 ```
+
+시드는 17로 고정했지만, GPU와 라이브러리 버전에 따라 다시 학습한 결과가 조금 다를 수 있습니다.
 
 <details>
 <summary><b>개별 실험과 테스트</b></summary>
@@ -158,6 +175,7 @@ scripts/run_experiments.sh round3               # 라운드 3 실험 전체 (rou
 ├── experiments/            # 실행 스크립트
 │   ├── round1/             #   E0~E7
 │   └── round2/             #   E8~E14, A, B, C와 최종 모델
+├── weights/                # Public 최고 모델 가중치
 ├── results/                # 실험별 설정, 점수, 리포트
 ├── notebooks/              # baseline, 라운드 1 최종 모델
 ├── scripts/                # 실험 일괄 실행

@@ -46,9 +46,10 @@ python -m pytest tests/test_all.py -q      # 단위 테스트 26개
 ```
 
 원본 오디오(`train_audio/`, `test_audio/`)를 프로젝트 루트에 두면 첫 실행 때
-`artifacts/cache/`에 파형 캐시가 5초 만에 생성된다. 압축본에는 오디오와 캐시가 빠져 있다.
+`artifacts/cache/`에 파형 캐시가 5초 만에 생성된다. 저장소에는 오디오와 캐시가 빠져 있다.
 
 ```bash
+python -m experiments.round2.predict clip.wav       # 공개 가중치(weights/round2_c1.pt)로 바로 예측
 python -m experiments.round2.run C1 B1              # 실험 실행 (9,600 학습 / 2,400 채점)
 python -m experiments.round2.evaluate_shift C1 B1   # corrupted validation + test 편중
 python -m experiments.round2.final_model B1 34 b1   # 12,000 전체 재학습 → submission_b1.csv

@@ -12,6 +12,7 @@ artifacts/
 *.onnx
 *.npy
 *.npz
+!weights/round2_c1.pt
 
 # 압축본, 백업, 로그
 *.tar.gz
